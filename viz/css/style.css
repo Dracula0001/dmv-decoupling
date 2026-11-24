@@ -1,0 +1,9 @@
+:root {
+  color: #222;
+  background: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+body { margin: 0; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+#chart svg { display: block; width: 100%; height: auto; }
