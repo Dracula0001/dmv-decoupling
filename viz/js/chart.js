@@ -37,9 +37,13 @@
   const right = left + bottom - top;
   const labelX = right + 30;
 
-  // Equal domains and equal plot dimensions give a 45 degree equality line.
-  const x = d3.scaleLinear([minimum - padding, maximum + padding], [left, right]).nice(7);
-  const y = d3.scaleLinear(x.domain(), [bottom, top]);
+  // A wide positive range can crowd paths near 100. Use the same scale and
+  // domain on both axes so the equality line stays at 45 degrees.
+  const logarithmic = minimum > 0 && maximum / minimum >= 8;
+  const x = logarithmic
+    ? d3.scaleLog([minimum / 1.1, maximum * 1.1], [left, right])
+    : d3.scaleLinear([minimum - padding, maximum + padding], [left, right]).nice(7);
+  const y = x.copy().range([bottom, top]);
   const [low, high] = x.domain();
   const colors = ["#0072B2", "#009E73", "#D55E00", "#E69F00"];
   const dashPatterns = [null, "7 3", "2 3", "9 3 2 3"];
@@ -82,7 +86,10 @@
     .attr("class", zone => `zone ${zone.name}`)
     .attr("points", zone => zone.corners.map(([a, b]) => `${x(a)},${y(b)}`).join(" "));
 
-  const ticks = x.ticks(7).filter(tick => Math.abs(x(tick) - x(indexBase)) >= 32)
+  const logTicks = logarithmic ? d3.range(Math.floor(Math.log10(low)), Math.ceil(Math.log10(high)))
+    .flatMap(power => [1, 1.5, 2, 3, 5, 7].map(step => step * 10 ** power))
+    .filter(tick => tick >= low && tick <= high) : [];
+  const ticks = (logarithmic ? logTicks : x.ticks(7)).filter(tick => Math.abs(x(tick) - x(indexBase)) >= 32)
     .concat(indexBase).sort(d3.ascending);
   svg.append("g").attr("class", "grid").attr("transform", `translate(0,${bottom})`)
     .call(d3.axisBottom(x).tickValues(ticks).tickSize(top - bottom).tickFormat(() => ""));
@@ -107,16 +114,18 @@
   // Keep the label within the wedge even when growth occupies little of the domain.
   const relativeRoom = right - x(indexBase);
   const relativeTextWidth = relativeLabel.node().getComputedTextLength();
-  relativeLabel.attr("y", y(indexBase) - Math.max(4, Math.min(28, (relativeRoom - relativeTextWidth) / 2)));
+  const labelOffset = Math.max(4, Math.min(logarithmic ? 128 : 28, (relativeRoom - relativeTextWidth) / 2));
+  relativeLabel.attr("y", y(indexBase) - labelOffset);
 
   const axes = svg.append("g").attr("class", "axes").attr("aria-hidden", "true");
-  axes.append("g").attr("transform", `translate(0,${bottom})`).call(d3.axisBottom(x).tickValues(ticks));
-  axes.append("g").attr("transform", `translate(${left},0)`).call(d3.axisLeft(y).tickValues(ticks));
+  axes.append("g").attr("transform", `translate(0,${bottom})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat(tick => format.format(tick)));
+  axes.append("g").attr("transform", `translate(${left},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat(tick => format.format(tick)));
+  const indexLabel = `(${baseYear} = 100${logarithmic ? ", log scale" : ""})`;
   axes.append("text").attr("class", "axis-title").attr("x", (left + right) / 2).attr("y", height - 14)
-    .text(`Value added index (${baseYear} = 100)`);
+    .text(`Value added index ${indexLabel}`);
   axes.append("text").attr("class", "axis-title")
     .attr("transform", `translate(22,${(top + bottom) / 2}) rotate(-90)`)
-    .text(`Greenhouse gas emissions index (${baseYear} = 100)`);
+    .text(`Greenhouse gas emissions index ${indexLabel}`);
 
   const seriesLayer = svg.append("g");
   const labelsLayer = svg.append("g").attr("aria-hidden", "true");
@@ -326,8 +335,9 @@
       ? `${absolute} of ${latest.length} sectors grew while cutting emissions`
       : latest.length ? "No sector grew while cutting emissions" : "Growth without emissions?";
   }
+  const sectorLabel = mock ? "illustrative sector" : data.meta.sector_level || "Irish economic sector";
   document.querySelector("#subtitle").textContent =
-    `Gross value added (constant prices) and greenhouse gas emissions by ${mock ? "illustrative" : "Irish economic"} sector, ${baseYear}–${lastYear}. Both indices start at 100.`;
+    `Gross value added (constant prices) and greenhouse gas emissions by ${sectorLabel}, ${baseYear}–${lastYear}. Both indices start at 100.`;
 
   const source = document.querySelector("#source");
   if (mock) {
