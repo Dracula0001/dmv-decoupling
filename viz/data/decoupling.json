@@ -10,8 +10,17 @@
       "CSO NA033"
     ],
     "generated": "2026-11-24",
-    "source_commit": "2a4b2e13007bf5e1d98be8dfac5e37d8dfc3cadf",
-    "sector_level": "NACE Rev. 2 sections A–S"
+    "sector_level": "NACE Rev. 2 sections A–S",
+    "source_files": [
+      {
+        "path": "processing/data/raw/EAA17_raw.csv",
+        "sha256": "c8cf353dd3ff7a05630cd6ded70d9ea0223de28084102c99471b57d790fbc892"
+      },
+      {
+        "path": "processing/data/raw/NA033_raw.csv",
+        "sha256": "23042c29e40c7c4be8d69e994220e33fa65e8901bf2e23a335b7ea0ad4132c26"
+      }
+    ]
   },
   "sectors": [
     {
