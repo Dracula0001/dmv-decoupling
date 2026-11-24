@@ -1,9 +1,37 @@
-:root {
-  color: #222;
+﻿:root {
+  color: #20282d;
   background: #fff;
   font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 
 body { margin: 0; }
-main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px; }
 #chart svg { display: block; width: 100%; height: auto; }
+
+.zone.absolute { fill: #e7f5ef; }
+.zone.relative { fill: #fff2d8; }
+.grid line { stroke: #dde2e5; }
+.grid .domain { display: none; }
+.axes .domain, .axes .tick line { stroke: #65727a; }
+.axes .tick text, .axis-title { fill: #35434b; font-family: inherit; font-size: 13px; }
+.axis-title { text-anchor: middle; font-weight: 600; }
+
+.diagonal { stroke: #52636c; stroke-dasharray: 6 5; }
+.baseline { stroke: #65727a; }
+.reference-label, .zone-label, .year-label {
+  fill: #36434a;
+  font-size: 13px;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.zone-label, .year-label, .end-name { font-weight: 650; }
+.sector-line { fill: none; stroke-width: 1.2px; stroke-linejoin: round; }
+.highlighted .sector-line { stroke-width: 2.5px; }
+.direction { fill: none; stroke: transparent; }
+.observation { stroke: none; }
+.highlighted .observation { stroke: white; stroke-width: .75px; }
+.leader { fill: none; stroke-width: 1px; stroke-opacity: .65; }
+.end-name { fill: #20282d; font-size: 14px; }
