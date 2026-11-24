@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Growth without emissions?</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p id="data-notice" hidden>Mock data · Illustrative trajectories</p>
+      <h1 id="headline">Growth without emissions?</h1>
+      <p id="subtitle"></p>
+    </header>
+    <p id="data-error" role="status" hidden>Sector data could not be loaded. Open this page with its accompanying <code>js/data.js</code> file.</p>
+    <section id="visualisation" aria-labelledby="headline" hidden>
+      <p id="scroll-help" class="supporting">Scroll the chart sideways to see the sector labels.</p>
+      <div id="chart"></div>
+      <div class="controls">
+        <label for="year">Show through <output id="selected-year" for="year"></output></label>
+        <input id="year" type="range" aria-describedby="interaction-help">
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <p id="interaction-help" class="supporting">Hover over a dot for annual values. Click paths or dots to highlight up to four sectors. With a dot focused, use ← or → to move between years and Enter to toggle its highlight.</p>
+      <p id="announcement" class="sr-only" role="status"></p>
+      <footer class="supporting">
+        <p id="source"></p>
+        <p>Multinational activity can raise measured value added without a corresponding rise in emissions from Irish resident producers.</p>
+      </footer>
+    </section>
+    <div id="tip" role="tooltip" hidden>
+      <strong id="tip-heading"></strong>
+      <dl>
+        <dt>Value added index</dt><dd id="tip-gva"></dd>
+        <dt>Emissions index</dt><dd id="tip-ghg"></dd>
+        <dt>Emissions (t CO₂e)</dt><dd id="tip-tonnes"></dd>
+      </dl>
+      <p id="tip-status"></p>
+    </div>
+  </main>
+  <script src="js/d3.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/chart.js"></script>
+</body>
+</html>
