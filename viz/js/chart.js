@@ -149,8 +149,9 @@
     if (year === baseYear) return new Set();
     // Where available, annotate one highlighted endpoint for each plotted outcome.
     const candidates = labels.filter(label => label.point.year === year);
-    const chosen = ["Absolute decoupling", "Relative decoupling", "No decoupling"]
+    const chosen = ["Absolute decoupling", "Relative decoupling", "No decoupling", "Value added did not grow"]
       .map(status => candidates.find(label => outcome(label.point) === status)).filter(Boolean);
+    chosen.splice(3);
     for (const label of candidates) {
       if (chosen.length >= 2) break;
       if (!chosen.includes(label)) chosen.push(label);
@@ -180,6 +181,13 @@
   function draw(throughYear) {
     yearOutput.value = throughYear;
     slider.setAttribute("aria-valuetext", `Through ${throughYear}`);
+    if (data.meta.version !== "mock") {
+      const current = sectors.flatMap(sector => sector.series.filter(point => point.year === throughYear));
+      const absolute = current.filter(point => outcome(point) === "Absolute decoupling").length;
+      document.querySelector("#headline").textContent = throughYear === baseYear
+        ? `${baseYear} is the starting point for all ${current.length} sectors`
+        : `By ${throughYear}, ${absolute} of ${current.length} sectors grew while cutting emissions`;
+    }
     const visible = sectors.map(sector => ({
       ...sector,
       series: sector.series.filter(point => point.year <= throughYear)
@@ -279,7 +287,9 @@
     document.querySelector("#tip-gva").textContent = format.format(point.gva_index);
     document.querySelector("#tip-ghg").textContent = format.format(point.ghg_index);
     document.querySelector("#tip-tonnes").textContent = Number.isFinite(point.ghg_value)
-      ? format.format(point.ghg_value) : "Unavailable";
+      ? format.format(point.ghg_value / 1000) : "Unavailable";
+    document.querySelector("#tip-value-added").textContent = Number.isFinite(point.gva_value)
+      ? format.format(point.gva_value) : "Unavailable";
     document.querySelector("#tip-status").textContent = outcome(point);
     tip.hidden = false;
     const gap = 14;
@@ -328,14 +338,7 @@
 
   const mock = data.meta.version === "mock";
   document.querySelector("#data-notice").hidden = !mock;
-  if (!mock) {
-    const latest = sectors.flatMap(sector => sector.series.filter(point => point.year === lastYear));
-    const absolute = latest.filter(point => outcome(point) === "Absolute decoupling").length;
-    document.querySelector("#headline").textContent = absolute
-      ? `${absolute} of ${latest.length} sectors grew while cutting emissions`
-      : latest.length ? "No sector grew while cutting emissions" : "Growth without emissions?";
-  }
-  const sectorLabel = mock ? "illustrative sector" : data.meta.sector_level || "Irish economic sector";
+  const sectorLabel = mock ? "illustrative sector" : data.meta.sector_level || "NACE section";
   document.querySelector("#subtitle").textContent =
     `Gross value added (constant prices) and greenhouse gas emissions by ${sectorLabel}, ${baseYear}–${lastYear}. Both indices start at 100.`;
 

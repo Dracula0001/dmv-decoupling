@@ -1,0 +1,77 @@
+PART 2 THURSDAY WORKING NOTES
+Prepared 25 November 2026
+
+Deliverables
+Open viz/index.html directly in Chrome.
+report/figures/final.png is the default 2024 view.
+report/figures/highlight.png shows Manufacturing clicked and its tooltip visible.
+Both screenshots show the same explanatory visualisation at 100% browser zoom.
+report/part2-report.html contains Section 3 across three printed pages, the Part 2 contribution to Section 4, and references. Copy the prose and figures into the shared assignment template and reconcile the combined page count.
+
+Completed checks
+All 247 observations were checked against the two local CSVs using Part 1's sector_mapping.csv. Both indices and all base-year values were verified. The JSON and data.js payloads agree.
+Part 1 exports ghg_value as whole tonnes, even though EAA17 is in thousand tonnes. The tooltip divides by 1,000. gva_value is already in Euro million.
+The 19 uppercase IDs and short names follow Part 1's supplied export.
+Offline Chrome checks covered every year from 2012 to 2024, point counts, equal axis tick values, log labels, endpoint-label bounds, tooltip units, keyboard year navigation, toggling, the four-highlight limit, slider and Reset.
+Screenshots were inspected in colour, greyscale and deuteranopia simulation.
+The page made no external HTTP requests and produced no browser console errors during the offline test.
+These are automated and visual checks. Classmate sessions have not been recorded.
+
+Two-classmate evaluation
+Use a participant code instead of a classmate's name. Test separately and avoid explaining the chart before the first question.
+1. Show the initial chart for five seconds, then hide it. Ask what message they remember. Record their actual words.
+2. Show it again. Ask them to find a sector that grew while cutting emissions and explain the evidence. Valid answers include Mining, Energy supply, Hospitality and Info and comms.
+3. Ask them to find Transport, read its latest-year values, move to 2020, and restore the initial view.
+4. Ask what 100 means and how to read the equality line.
+Record success, approximate time, hesitation and comments. Fix the two most disruptive observed issues, then repeat the affected task and recapture the screenshots if the chart changed.
+
+Participant 1
+Session date and participant code ____________________
+Five-second message ____________________
+Sector found and explanation ____________________
+Tooltip, year and reset task observations ____________________
+Baseline and equality-line explanation ____________________
+Issue to fix and retest result ____________________
+
+Participant 2
+Session date and participant code ____________________
+Five-second message ____________________
+Sector found and explanation ____________________
+Tooltip, year and reset task observations ____________________
+Baseline and equality-line explanation ____________________
+Issue to fix and retest result ____________________
+
+Outstanding author and partner inputs
+Add the student's two photographed hand sketches and the student's actual design rationale. The supplied assignment guidance reserves original design and critique for the student.
+Record the classmate feedback before claiming user evaluation is complete.
+Confirm the raw CSV access date with Part 1. The chart currently displays the export date accurately.
+Agree the CSO-event decision with the partner, including January 2027 availability.
+Agree final fixes and Friday recording time at the daily sync.
+The shared report template is absent from this workspace. The HTML draft is ready for transfer into it.
+The visualisation uses the same local export as Part 1. Its ghg_value values are tonnes despite the raw table unit, as verified against the CSV. Retain that export convention when refreshing the data.
+
+Screencast rehearsal script
+Aim for about three minutes for Part 2. Allow roughly 80 seconds for Part 1 so the total remains under 4 minutes 45 seconds. Rehearse aloud and shorten as necessary.
+
+0:00-0:45
+Show the actual hand sketches. Explain one choice from the planned chart and one rejected alternative in your own words. Describe a change you really made after using the real data. A useful visible change is the logarithmic scale, which spreads observations crowded near 100. Identify both log labels while explaining this. Use only a design history supported by your own sketches.
+
+0:45-1:30
+The horizontal axis shows value added at constant prices, and the vertical axis shows greenhouse gas emissions. Both start at 100 in 2012. Each dot is a year, and the lines connect years in order. The arrowheads and endpoint years show the direction of time.
+The dashed diagonal means the two indices have changed by the same proportion. The green region means value added is above its starting level and emissions are below theirs. The amber region means both grew, with emissions growing more slowly.
+
+1:30-2:30
+Hover over Energy supply in 2024. Its value-added index is 114.14 and its emissions index is 56.03, so it grew while cutting emissions.
+Click Manufacturing to highlight its path. Read the tooltip's units aloud. Emissions are displayed in thousand tonnes of CO2 equivalent, and value added is in Euro million.
+Move the slider to 2020. The paths and headline now describe the selected year. Move back to 2024 and press Reset to restore the original highlights.
+Hover over Transport. Its economic index is below 100 while its emissions index is above 100. The tooltip identifies that output did not grow.
+
+2:30-3:00
+By 2024, four of the nineteen sectors grew while cutting emissions. Seven more grew with emissions increasing more slowly than value added.
+These indices describe changes from the chosen baseline. They do not explain the causes. Multinational activity can influence Irish value added, which is why the footnote qualifies the apparent improvement. Absolute emissions in the tooltip help retain a sense of sector size.
+
+AI declaration for adaptation
+OpenAI Codex assisted with JavaScript implementation, source-data checks, browser verification and a draft of the visualisation report text. The student must describe their own review, changes, original hand sketches and critique accurately before submission. Cite the supplied skeleton and the assistance according to the module's required declaration. Do not claim human evaluation or student authorship of unreviewed AI-generated prose.
+
+Code attribution
+chart.js comments identify the core as adapted from Code B in the supplied Part 2 plan. Keep D3's local licence alongside the vendored library.

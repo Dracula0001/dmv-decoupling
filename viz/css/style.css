@@ -79,7 +79,7 @@ footer.supporting p { margin: 4px 0 0; }
   position: fixed;
   z-index: 1;
   box-sizing: border-box;
-  width: min(280px, calc(100vw - 12px));
+  width: min(350px, calc(100vw - 12px));
   background: #fff;
   border: 1px solid #65727a;
   padding: 9px 12px;
