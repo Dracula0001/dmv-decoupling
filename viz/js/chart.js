@@ -104,18 +104,25 @@
   references.append("text").attr("class", "reference-label")
     .attr("transform", `translate(${right - 12},${top + 5}) rotate(-45)`)
     .attr("text-anchor", "end").text("Emissions grow as fast as output");
+  const relativeRoom = right - x(indexBase);
+  const wideGrowthSpace = relativeRoom > 220;
   references.append("text").attr("class", "reference-label")
-    .attr("x", left + 8).attr("y", y(indexBase) + 16).text("Emissions unchanged");
+    .attr("x", wideGrowthSpace ? x(indexBase) + relativeRoom * 0.55 : left + 8)
+    .attr("y", y(indexBase) + 16)
+    .attr("text-anchor", wideGrowthSpace ? "middle" : "start")
+    .text("Emissions unchanged");
   references.append("text").attr("class", "zone-label")
     .attr("x", right - 10).attr("y", bottom - 12).attr("text-anchor", "end")
     .text("Absolute decoupling");
   const relativeLabel = references.append("text").attr("class", "zone-label")
     .attr("x", right - 12).attr("text-anchor", "end").text("Relative decoupling");
-  // Keep the label within the wedge even when growth occupies little of the domain.
-  const relativeRoom = right - x(indexBase);
+  // Place inside the upper-right amber wedge while clearing the 45-degree diagonal.
   const relativeTextWidth = relativeLabel.node().getComputedTextLength();
-  const labelOffset = Math.max(4, Math.min(logarithmic ? 128 : 28, (relativeRoom - relativeTextWidth) / 2));
-  relativeLabel.attr("y", y(indexBase) - labelOffset);
+  const minSafeY = top + relativeTextWidth + 42;
+  const targetY = logarithmic
+    ? Math.max(minSafeY, y(indexBase) - 208)
+    : y(indexBase) - Math.max(4, Math.min(34, (relativeRoom - relativeTextWidth) / 2));
+  relativeLabel.attr("y", Math.min(y(indexBase) - 8, targetY));
 
   const axes = svg.append("g").attr("class", "axes").attr("aria-hidden", "true");
   axes.append("g").attr("transform", `translate(0,${bottom})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat(tick => format.format(tick)));
@@ -128,6 +135,7 @@
     .text(`Greenhouse gas emissions index ${indexLabel}`);
 
   const seriesLayer = svg.append("g");
+  const notesLayer = svg.append("g").attr("class", "plot-notes").attr("aria-hidden", "true");
   const labelsLayer = svg.append("g").attr("aria-hidden", "true");
   svg.append("text").attr("class", "year-label").attr("aria-hidden", "true")
     .attr("x", x(indexBase) - 8).attr("y", y(indexBase) - 9).attr("text-anchor", "end")
@@ -184,9 +192,14 @@
     if (data.meta.version !== "mock") {
       const current = sectors.flatMap(sector => sector.series.filter(point => point.year === throughYear));
       const absolute = current.filter(point => outcome(point) === "Absolute decoupling").length;
+      const topEmittersRose = throughYear === lastYear && sectors
+        .filter(sector => (sector.ghg_share_last_year ?? 0) >= 0.25)
+        .every(sector => (sector.series.find(point => point.year === throughYear)?.ghg_index ?? 0) > indexBase);
       document.querySelector("#headline").textContent = throughYear === baseYear
         ? `${baseYear} is the starting point for all ${current.length} sectors`
-        : `By ${throughYear}, ${absolute} of ${current.length} sectors grew while cutting emissions`;
+        : topEmittersRose
+          ? `By ${throughYear}, ${absolute} of ${current.length} sectors grew while cutting emissions; major emitters rose`
+          : `By ${throughYear}, ${absolute} of ${current.length} sectors grew while cutting emissions`;
     }
     const visible = sectors.map(sector => ({
       ...sector,
@@ -274,12 +287,77 @@
       .text(label => `${label.sector.short || label.sector.name} · ${label.point.year}`);
     labels.select(".annotation").attr("x", labelX).attr("y", label => label.y + 23)
       .text(label => annotated.has(label.sector.id) ? annotation(label.point) : "");
+
+    const plotNotes = [];
+    if (data.meta.version !== "mock") {
+      const transport = visible.find(sector => sector.id.toUpperCase() === "H" && highlights.has(sector.id));
+      const t2020 = transport?.series.find(point => point.year === 2020);
+      const tLast = transport?.series.at(-1);
+      if (t2020 && tLast && tLast.year >= 2022 && t2020.ghg_index < indexBase &&
+          tLast.ghg_index > 140 && tLast.gva_index < indexBase) {
+        const tx = left + 10;
+        const ty = y(tLast.ghg_index) - 56;
+        plotNotes.push({
+          id: "note-transport",
+          color: colors[highlights.get(transport.id)],
+          tx,
+          ty,
+          anchor: "start",
+          lines: ["Transport: emissions", "rebounded post-2020;", `GVA stayed below ${baseYear}`],
+          line: [tx + 68, ty + 34, x(tLast.gva_index) - 4, y(tLast.ghg_index) - 6]
+        });
+      }
+      const energy = visible.find(sector => sector.id.toUpperCase() === "D" && highlights.has(sector.id));
+      const eLast = energy?.series.at(-1);
+      if (eLast && eLast.year >= 2023 && eLast.gva_index > indexBase &&
+          eLast.ghg_index < 70 && (energy.ghg_share_last_year ?? 0) >= 0.05) {
+        const cut = Math.round(indexBase - eLast.ghg_index);
+        const tx = x(eLast.gva_index) + 46;
+        const ty = y(eLast.ghg_index) - 68;
+        plotNotes.push({
+          id: "note-energy",
+          color: colors[highlights.get(energy.id)],
+          tx,
+          ty,
+          anchor: "start",
+          lines: [`Energy supply cut emissions ${cut}%,`, "only major emitter to decouple"],
+          line: [tx - 6, ty + 14, x(eLast.gva_index) + 5, y(eLast.ghg_index) - 5]
+        });
+      }
+    }
+    notesLayer.selectAll("g.plot-note").data(plotNotes, note => note.id).join(enter => {
+      const group = enter.append("g").attr("class", "plot-note");
+      group.append("line");
+      group.append("text");
+      return group;
+    }).each(function (note) {
+      const group = d3.select(this);
+      const pointer = group.select("line");
+      if (note.line) {
+        pointer.attr("stroke", note.color)
+          .attr("x1", note.line[0]).attr("y1", note.line[1])
+          .attr("x2", note.line[2]).attr("y2", note.line[3])
+          .attr("display", null);
+      } else {
+        pointer.attr("display", "none");
+      }
+      const text = group.select("text")
+        .attr("x", note.tx).attr("y", note.ty).attr("text-anchor", note.anchor);
+      text.selectAll("tspan").data(note.lines).join("tspan")
+        .attr("x", note.tx).attr("dy", (_, idx) => idx === 0 ? 0 : 15)
+        .text(line => line);
+    });
   }
 
   function pointLabel(sector, point) {
-    const tonnes = Number.isFinite(point.ghg_value) ? `${format.format(point.ghg_value)} tonnes CO₂e` : "emissions total unavailable";
+    const thousandTonnes = Number.isFinite(point.ghg_value)
+      ? `${format.format(point.ghg_value / 1000)} thousand tonnes CO₂e`
+      : "emissions total unavailable";
+    const valueAdded = Number.isFinite(point.gva_value)
+      ? `, value added €${format.format(point.gva_value)} million`
+      : "";
     return `${sector.name || sector.short}, ${point.year}. Value added index ${format.format(point.gva_index)}. ` +
-      `Emissions index ${format.format(point.ghg_index)}, ${tonnes}. ${outcome(point)}.`;
+      `Emissions index ${format.format(point.ghg_index)}, ${thousandTonnes}${valueAdded}. ${outcome(point)}.`;
   }
 
   function showTip(sector, point, clientX, clientY) {
@@ -292,13 +370,28 @@
       ? format.format(point.gva_value) : "Unavailable";
     document.querySelector("#tip-status").textContent = outcome(point);
     tip.hidden = false;
-    const gap = 14;
-    const left = clientX + gap + tip.offsetWidth <= window.innerWidth
-      ? clientX + gap : clientX - gap - tip.offsetWidth;
-    const top = clientY + gap + tip.offsetHeight <= window.innerHeight
-      ? clientY + gap : clientY - gap - tip.offsetHeight;
-    tip.style.left = `${Math.max(6, left)}px`;
-    tip.style.top = `${Math.max(6, top)}px`;
+    const gap = 12;
+    const svgBounds = svg.node().getBoundingClientRect();
+    const maxTipRight = Math.min(
+      window.innerWidth - 6,
+      svgBounds.left + ((right - 38) / width) * svgBounds.width
+    );
+    const maxTipBottom = Math.min(
+      window.innerHeight - 6,
+      svgBounds.top + ((bottom - 26) / height) * svgBounds.height
+    );
+    let tipLeft = clientX + gap;
+    if (tipLeft + tip.offsetWidth > maxTipRight) {
+      tipLeft = Math.max(6, maxTipRight - tip.offsetWidth);
+      if (Math.abs(tipLeft - clientX) < 10 && clientX - gap - tip.offsetWidth >= 6) {
+        tipLeft = clientX - gap - tip.offsetWidth;
+      }
+    }
+    const tipTop = clientY + gap + tip.offsetHeight <= maxTipBottom
+      ? clientY + gap
+      : Math.max(6, clientY - gap - tip.offsetHeight);
+    tip.style.left = `${Math.max(6, tipLeft)}px`;
+    tip.style.top = `${tipTop}px`;
   }
 
   function hideTip() {

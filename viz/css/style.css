@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   color: #20282d;
   background: #fff;
   font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
@@ -43,9 +43,18 @@ h1 { margin: 0; font-size: 24px; line-height: 1.25; }
 .hit-point { fill: transparent; stroke: transparent; pointer-events: all; }
 .path-hit, .hit-point { cursor: pointer; }
 .hit-point:focus-visible { outline: none; stroke: #20282d; stroke-width: 1.75px; }
-.leader { fill: none; stroke-width: 1px; stroke-opacity: .65; }
+.leader { fill: none; stroke-width: .9px; stroke-opacity: .42; }
 .end-name { fill: #20282d; font-size: 14px; }
 .annotation { fill: #36434a; font-size: 13px; }
+.plot-note text {
+  fill: #20282d;
+  font-size: 12.5px;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.plot-note line { stroke-width: 1px; stroke-opacity: .6; }
 
 .controls {
   display: flex;
@@ -79,10 +88,10 @@ footer.supporting p { margin: 4px 0 0; }
   position: fixed;
   z-index: 1;
   box-sizing: border-box;
-  width: min(350px, calc(100vw - 12px));
+  width: min(284px, calc(100vw - 12px));
   background: #fff;
   border: 1px solid #65727a;
-  padding: 9px 12px;
+  padding: 7px 11px;
   pointer-events: none;
   font-size: 13px;
   line-height: 1.45;
